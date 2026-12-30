@@ -1,0 +1,6 @@
+{
+  "name": "Mausam AI",
+  "description": "Next-day temperature predictor for Pakistan with live Open-Meteo forecasts, adaptive weather themes, and ML-powered predictions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
