@@ -24,7 +24,7 @@ Predicts the next day's temperature for 15 cities in Pakistan, then saves the re
 Website → n8n webhook → AI agent → MCP server → prediction API, Google Docs and Gmail
 
 ## 🔗 Prediction API
-https://weather-prediction-model-seven.vercel.app/docs
+https://weather-prediction-app-six.vercel.app/
 
 ## 👩‍💻 Author
 Hamna Maryam
