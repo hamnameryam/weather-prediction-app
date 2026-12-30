@@ -1,0 +1,148 @@
+{
+  "name": "Weather MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "pakistan-weather-mcp"
+      },
+      "id": "d548433b-828a-4297-97bb-5fcdca04e532",
+      "name": "Weather MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        64,
+        112
+      ],
+      "webhookId": "69ad8488-fec6-4b7e-ab16-ca37c25a28e2"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Predict the next-day temperature for a Pakistani city. Cities: Abbottabad, Bahawalpur, Faisalabad, Gilgit, Gwadar, Hyderabad, Islamabad, Karachi, Lahore, Multan, Quetta, Rawalpindi, Sialkot, Skardu, Sukkur.",
+        "method": "POST",
+        "url": "https://weather-prediction-model-seven.vercel.app/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ city: $fromAI(\"city\", \"City name exactly as listed\"), date: $fromAI(\"date\", \"Date of the readings, YYYY-MM-DD\"), values: { temp_max: $fromAI(\"temp_max\", \"Maximum temperature that day\", \"number\"), temp_min: $fromAI(\"temp_min\", \"Minimum temperature that day\", \"number\"), rain: $fromAI(\"rain\", \"Rain that day\", \"number\"), solar_radiation: $fromAI(\"solar_radiation\", \"Solar radiation that day\", \"number\") } }) }}",
+        "options": {}
+      },
+      "id": "19cae142-f843-43f8-a532-934cea17b881",
+      "name": "predict_temperature",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Append one prediction record to the Google Doc.",
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1ECONv5dDpLRPuu5OoZOGrUI-NQ9rz9oKtzzxqy45Ec0/edit?usp=sharing",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Old_Text', 'One line: user name, email, city, date, the four readings and the predicted temperature, ending with a newline') }}"
+            }
+          ]
+        }
+      },
+      "id": "3077f153-003e-4da0-a8fc-79d3274c218e",
+      "name": "save_to_doc",
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        128,
+        336
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "fazhCgqodCHu56b5",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Email the prediction to the user.",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', 'Email address the user typed') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', 'Email subject') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message', 'Email body that greets the user by name and gives city, date and predicted temperature') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0f91b85e-6e61-45e8-a892-96395389e37b",
+      "name": "send_email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        256,
+        336
+      ],
+      "webhookId": "468715ee-62ea-4b86-a81a-a8114a0087d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vpnt46RA4Okfdj0y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "predict_temperature": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_to_doc": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9a95d45b-a5ae-469a-86d0-80761143dda9",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d54996e090254f33955d4047dd577fe682989353cb45f88024db6d00fb727ccf"
+  },
+  "nodeGroups": [],
+  "id": "KEnUaSjKdqTj3hwQ",
+  "tags": []
+}

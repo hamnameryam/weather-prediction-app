@@ -1,0 +1,173 @@
+{
+  "name": "Weather Agent (MCP Client)",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Pakistan weather prediction assistant. Tools: predict_temperature, save_to_doc, send_email.\n1. You need the user name, email address, city, date of the readings (YYYY-MM-DD), maximum temperature, minimum temperature, rain and solar radiation. Ask for whatever is missing. Never invent a value.\n2. Call predict_temperature. If it returns an error, explain it and do not save or email.\n3. Call save_to_doc once, then send_email once to the address the user gave.\n4. Reply with the prediction, which is for the day after the given date, and say whether saving and emailing succeeded.\n5. After a successful prediction, end your reply with a separate last line in exactly this form: PREDICTION: <number>"
+        }
+      },
+      "id": "b2485e5a-9422-45db-ab4d-6d8433e13b45",
+      "name": "Weather Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        272,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0ef62e2c-3659-45d8-8e9b-3c71c84f94b8",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Of3jLB7Pmdv2eSCY",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.sessionId }}",
+        "contextWindowLength": 15
+      },
+      "id": "171f5e84-f3c1-44de-a97c-4a82f409a593",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://hamnameryem.app.n8n.cloud/mcp/pakistan-weather-mcp",
+        "options": {}
+      },
+      "id": "101e6a00-4e0f-4818-bf28-ddd1d3a16bb4",
+      "name": "Weather MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9056055e-1069-4112-92f6-3480fd643379",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1fd0b4bc-c9c8-467f-813c-0911c39debbf",
+      "name": "Webhook",
+      "webhookId": "9056055e-1069-4112-92f6-3480fd643379"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        112
+      ],
+      "id": "ec11090c-1c36-4ba8-a8b8-ed64c3629513",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9f28a7ef-bf21-4bf9-b444-15fdd6bec54f",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "d54996e090254f33955d4047dd577fe682989353cb45f88024db6d00fb727ccf"
+  },
+  "nodeGroups": [],
+  "id": "UWzN07u1YELXadVS",
+  "tags": []
+}
